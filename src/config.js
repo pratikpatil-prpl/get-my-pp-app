@@ -19,6 +19,8 @@ export const CONFIG = {
   brokerApiUrl: env.VITE_BROKER_API_URL || '',
   brokerApiKey: env.VITE_BROKER_API_KEY || '',
   apiTimeoutMs: Number(env.VITE_API_TIMEOUT_MS) || 3000,
+  // On phones: show an "Open store" button if the automatic redirect hasn't happened after this long
+  fallbackDelayMs: 2500,
 
   // Query-string keys that can carry the broker ID/number, e.g. ?broker=BRK123
   brokerParamKeys: ['broker', 'broker_id', 'brokerId', 'bid', 'ref', 'mobile', 'phone'],

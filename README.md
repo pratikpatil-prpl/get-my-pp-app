@@ -4,11 +4,14 @@ A small Vue 3 + Vite landing page for the **Download the App** link that brokers
 
 1. It reads the broker ID or mobile number from the link, e.g. `https://your-domain/?broker=BRK1234`.
    There is no input field: each broker shares their own link.
-2. When the user taps **Download the App**, it calls the backend API to store the broker click,
-   waits for it (up to `VITE_API_TIMEOUT_MS`, default 3 s), then detects the device:
+2. **On a phone the page opens the store by itself**: it shows a loader, calls the backend API to store
+   the broker click (waits up to `VITE_API_TIMEOUT_MS`, default 3 s), then redirects. No tap needed.
+   If the redirect is blocked (some in-app browsers), an "Open store" button appears after 2.5 s.
+   On a computer or an unknown device, the card with a **Download the App** button is shown instead.
+   Where it goes:
    - **Android** → Google Play
    - **iPhone / iPad** → App Store
-   - **Desktop** → shows both store buttons
+   - **Computer** → card with the button: Mac → App Store, Windows/Linux → Google Play
 3. It also attaches the broker ID to the store link.
 
 ## Setup
