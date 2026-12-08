@@ -58,12 +58,6 @@ h1 { font-size: 22px; margin: 0 0 4px; line-height: 1.25; }
 h1 .by { display: block; font-size: 15px; font-weight: 600; color: var(--muted); margin-top: 2px; }
 .sub { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 0 0 22px; }
 
-.broker-chip {
-  background: var(--brand-soft); border: 1px solid var(--brand-line); color: #b93b12;
-  border-radius: 12px; padding: 10px 14px; margin-bottom: 18px;
-  font-size: 14px;
-}
-.broker-chip strong { word-break: break-all; }
 
 
 .btn {

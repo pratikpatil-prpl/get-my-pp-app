@@ -7,7 +7,7 @@ A small Vue 3 + Vite landing page for the **Download the App** link that brokers
 2. **On a phone the page opens the store by itself**, showing only a small spinner. It sends the
    broker click to the backend API in the background (`keepalive`, so it completes after the page leaves)
    and redirects within 0.4 s. No tap needed.
-   If the store hasn't opened after 12 s (e.g. an in-app browser blocked it), or the user comes back
+   If the store hasn't opened after 30 s (e.g. an in-app browser blocked it), or the user comes back
    to the page, the card with the **Download the App** button is shown.
    On a computer or an unknown device, the card is shown straight away.
    Where it goes:

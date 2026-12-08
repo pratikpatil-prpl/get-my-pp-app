@@ -23,7 +23,7 @@ export const CONFIG = {
   // Longest we hold the user before redirecting while the API answers (ms)
   redirectWaitMs: 400,
   // Phones: if the store still hasn't opened after this long, show the card with the button
-  fallbackDelayMs: 12000,
+  fallbackDelayMs: 30000,
 
   // Query-string keys that can carry the broker ID/number, e.g. ?broker=BRK123
   brokerParamKeys: ['broker', 'broker_id', 'brokerId', 'bid', 'ref', 'mobile', 'phone'],

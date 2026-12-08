@@ -96,9 +96,6 @@ onBeforeUnmount(() => {
     <h1>{{ CONFIG.appName }} <span class="by">{{ CONFIG.appBy }}</span></h1>
     <p class="sub">{{ CONFIG.tagline }}</p>
 
-    <div v-if="brokerId" class="broker-chip">
-      Referred by broker: <strong>{{ brokerId }}</strong>
-    </div>
 
     <button type="button" class="btn" :disabled="loading" @click="goToStore">
       <span v-if="loading" class="spinner" aria-hidden="true" />
