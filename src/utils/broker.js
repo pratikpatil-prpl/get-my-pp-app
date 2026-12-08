@@ -4,7 +4,6 @@ const STORAGE_KEY = 'pp_broker_id'
 
 export const sanitizeBroker = (v) => (v || '').trim().replace(/\s+/g, '')
 
-/** Broker ID: 2-30 letters, numbers, - or _ ; or an Indian mobile (+91/91/0 prefix allowed) */
 export function isValidBroker(v) {
   if (!v) return false
   const phone = v.replace(/[\s-]/g, '')
@@ -26,10 +25,9 @@ export function loadSavedBroker() {
 }
 
 export function saveBroker(id) {
-  try { localStorage.setItem(STORAGE_KEY, id) } catch { /* private mode */ }
+  try { localStorage.setItem(STORAGE_KEY, id) } catch {}
 }
 
-/** Broker from the link wins; otherwise the one saved on an earlier visit */
 export function resolveInitialBroker() {
   const fromUrl = getBrokerFromUrl()
   if (fromUrl && isValidBroker(fromUrl)) {

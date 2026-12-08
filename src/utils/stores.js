@@ -1,6 +1,5 @@
 import { CONFIG } from '../config'
 
-/** Play Store link; the broker ID can be read in the app through the Play Install Referrer API */
 export function playStoreUrl(brokerId) {
   let url = `https://play.google.com/store/apps/details?id=${encodeURIComponent(CONFIG.androidPackage)}`
   if (brokerId) {
@@ -10,7 +9,6 @@ export function playStoreUrl(brokerId) {
   return url
 }
 
-/** App Store link; "ct" (campaign token) shows up in App Store Connect analytics */
 export function appStoreUrl(brokerId) {
   const url = new URL(CONFIG.iosAppStoreUrl)
   if (CONFIG.iosProviderToken) url.searchParams.set('pt', CONFIG.iosProviderToken)

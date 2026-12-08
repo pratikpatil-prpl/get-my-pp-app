@@ -1,8 +1,7 @@
 :root {
-  /* Syndicate by PropertyPistol theme */
-  --brand: #e8501f;      /* main orange */
-  --brand-2: #f47b35;    /* lighter orange for gradients */
-  --brand-soft: #fff1e9; /* peach tint */
+  --brand: #e8501f;
+  --brand-2: #f47b35;
+  --brand-soft: #fff1e9;
   --brand-line: #fbd3bd;
   --text: #1c1c1e;
   --muted: #6b6b70;

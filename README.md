@@ -6,8 +6,8 @@ A small Vue 3 + Vite landing page for the **Download the App** link that brokers
    There is no input field: each broker shares their own link.
 2. **On a phone the page opens the store instantly, showing only a spinner.** A small script inlined at
    the top of `index.html` (`src/early-redirect.js`) runs before CSS or the Vue app load: it sends the
-   broker click to the backend API in the background (`keepalive`, so it completes after the page leaves)
-   and redirects straight away. No tap needed.
+   broker click to the backend API in the background (`keepalive`, so it completes after the page leaves),
+   lets the spinner paint (one frame, about 30 ms; iOS Safari otherwise shows a blank page) and redirects. No tap needed.
    If the store hasn't opened after 30 s (e.g. an in-app browser blocked it), or the user comes back
    to the page, the card with the **Download the App** button is shown.
    On a computer or an unknown device, the card is shown straight away.
