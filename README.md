@@ -94,3 +94,14 @@ src/
 
 `npm run build` produces a static `dist/` folder. Host it anywhere: GitHub Pages, Netlify, Vercel, S3 + CloudFront or Nginx.
 `base: './'` in `vite.config.js` keeps it working under a sub-path.
+
+### GitHub Pages (shareable test link)
+
+`.github/workflows/deploy.yml` builds and publishes the site on every push to `main`.
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Link: https://pratikpatil-prpl.github.io/get-my-pp-app/?broker=BRK1234
+
+To set the broker API URL for this deployment, add a repository variable `VITE_BROKER_API_URL`
+(Settings → Secrets and variables → Actions → Variables), then re-run the workflow.
