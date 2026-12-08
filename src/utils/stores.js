@@ -12,7 +12,7 @@ export function playStoreUrl(brokerId) {
 
 /** App Store link; "ct" (campaign token) shows up in App Store Connect analytics */
 export function appStoreUrl(brokerId) {
-  const url = new URL(`https://apps.apple.com/app/id${encodeURIComponent(CONFIG.iosAppId)}`)
+  const url = new URL(CONFIG.iosAppStoreUrl)
   if (CONFIG.iosProviderToken) url.searchParams.set('pt', CONFIG.iosProviderToken)
   if (brokerId) url.searchParams.set('ct', brokerId.slice(0, 40))
   return url.toString()

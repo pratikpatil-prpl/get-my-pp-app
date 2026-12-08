@@ -23,8 +23,8 @@ npm run build          # static output in dist/
 | Variable | What it is |
 |---|---|
 | `VITE_APP_NAME` | Name shown on the card |
-| `VITE_ANDROID_PACKAGE` | Play Store package name, e.g. `com.company.app` |
-| `VITE_IOS_APP_ID` | Numeric App Store ID (`apps.apple.com/app/id<ID>`) |
+| `VITE_ANDROID_PACKAGE` | Play Store package name (`com.brokerapp.mobile`) |
+| `VITE_IOS_APP_STORE_URL` | App Store listing URL (`https://apps.apple.com/in/app/syndicate-by-propertypistol/id1461759639`) |
 | `VITE_IOS_PROVIDER_TOKEN` | Optional. App Store Connect provider token (for campaign analytics) |
 | `VITE_BROKER_API_URL` | Backend API that stores the broker click (POST, JSON) |
 | `VITE_BROKER_API_KEY` | Optional. Only if the API needs a key. It is visible in the browser, so never use a secret one |
