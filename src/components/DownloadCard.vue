@@ -14,14 +14,17 @@ const store = detectStore(platform) // 'android' -> Play Store, 'ios' -> App Sto
 const storeName = store === 'android' ? 'Google Play' : 'the App Store'
 const storeUrl = storeUrlFor(store, brokerId)
 
-// Phones are redirected automatically; computers / unknown devices see the card
+// Phones: only a spinner while we jump to the store.
+// The card is shown on computers / unknown devices, or on a phone if the store didn't open.
 const isPhone = platform === 'android' || platform === 'ios'
-const autoRedirecting = ref(isPhone)
+const showCard = ref(!isPhone)
 const loading = ref(false)
-const showFallback = ref(false) // "Open store" link if the automatic redirect is blocked
 
 const year = new Date().getFullYear()
 let fallbackTimer
+let leftPage = false // true once the store app took over (page hidden)
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 /** Saves the click once per browser session per broker, so a refresh doesn't count twice */
 async function recordClick() {
@@ -35,33 +38,51 @@ async function recordClick() {
 async function goToStore() {
   if (loading.value) return
   loading.value = true
-  await recordClick() // waits for the API (max CONFIG.apiTimeoutMs)
+  // Don't hold the user on this page: the API request is sent with keepalive, so it
+  // finishes in the background. Redirect as soon as it answers or after a short wait.
+  await Promise.race([recordClick(), wait(CONFIG.redirectWaitMs)])
   window.location.href = storeUrl
-  // Some in-app browsers block automatic redirects: offer a tap after a short wait
-  fallbackTimer = setTimeout(() => { showFallback.value = true }, CONFIG.fallbackDelayMs)
+  clearTimeout(fallbackTimer)
+  fallbackTimer = setTimeout(showFallbackCard, CONFIG.fallbackDelayMs)
 }
 
-// Coming back from the store with the back button: don't bounce the user again,
-// show the card with the button instead
-function onPageShow(ev) {
-  if (!ev.persisted) return
+function showFallbackCard() {
   clearTimeout(fallbackTimer)
   loading.value = false
-  autoRedirecting.value = false
+  showCard.value = true
+}
+
+// iOS keeps this page open behind the App Store. When the user switches back,
+// show the card instead of a spinner that never ends.
+function onVisibilityChange() {
+  if (document.visibilityState === 'hidden') leftPage = true
+  else if (leftPage) showFallbackCard()
+}
+// Back button from the store (page restored from cache): don't bounce them again
+function onPageShow(ev) {
+  if (ev.persisted) showFallbackCard()
 }
 
 onMounted(() => {
+  document.addEventListener('visibilitychange', onVisibilityChange)
   window.addEventListener('pageshow', onPageShow)
   if (isPhone) goToStore()
 })
 onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', onVisibilityChange)
   window.removeEventListener('pageshow', onPageShow)
   clearTimeout(fallbackTimer)
 })
 </script>
 
 <template>
-  <main class="card">
+  <!-- Phone, redirecting: just a spinner, nothing else -->
+  <div v-if="!showCard" class="bare-loader" role="status" aria-label="Opening store">
+    <span class="loader" aria-hidden="true" />
+  </div>
+
+  <!-- Computer / unknown device, or the store didn't open: the card with the button -->
+  <main v-else class="card">
     <div class="logo" aria-hidden="true">
       <img v-if="CONFIG.logoUrl" :src="CONFIG.logoUrl" alt="" />
       <!-- Simple "S" mark in the app's style; swap for the real icon via CONFIG.logoUrl -->
@@ -73,36 +94,19 @@ onBeforeUnmount(() => {
     </div>
 
     <h1>{{ CONFIG.appName }} <span class="by">{{ CONFIG.appBy }}</span></h1>
+    <p class="sub">{{ CONFIG.tagline }}</p>
 
-    <!-- Phone: loader while we save the click and open the store -->
-    <template v-if="autoRedirecting">
-      <div class="redirect" role="status" aria-live="polite">
-        <span class="loader" aria-hidden="true" />
-        <p class="redirect-text">Opening {{ storeName }}…</p>
-      </div>
-      <a v-if="showFallback" class="btn" :href="storeUrl">
-        <StoreIcon :platform="store" />
-        <span>Open {{ storeName }}</span>
-      </a>
-    </template>
+    <div v-if="brokerId" class="broker-chip">
+      Referred by broker: <strong>{{ brokerId }}</strong>
+    </div>
 
-    <!-- Computer / unknown device (or back from the store): the card with the button -->
-    <template v-else>
-      <p class="sub">{{ CONFIG.tagline }}</p>
+    <button type="button" class="btn" :disabled="loading" @click="goToStore">
+      <span v-if="loading" class="spinner" aria-hidden="true" />
+      <StoreIcon v-else :platform="store" />
+      <span>{{ loading ? 'Opening store…' : 'Download the App' }}</span>
+    </button>
 
-      <div v-if="brokerId" class="broker-chip">
-        Referred by broker: <strong>{{ brokerId }}</strong>
-      </div>
-
-      <button type="button" class="btn" :disabled="loading" @click="goToStore">
-        <span v-if="loading" class="spinner" aria-hidden="true" />
-        <StoreIcon v-else :platform="store" />
-        <span>{{ loading ? 'Opening store…' : 'Download the App' }}</span>
-      </button>
-
-      <p class="device">You'll be taken to {{ storeName }}.</p>
-    </template>
-
+    <p class="device">You'll be taken to {{ storeName }}.</p>
     <p class="footer">© {{ year }} PropertyPistol</p>
   </main>
 </template>

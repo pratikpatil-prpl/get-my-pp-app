@@ -4,10 +4,12 @@ A small Vue 3 + Vite landing page for the **Download the App** link that brokers
 
 1. It reads the broker ID or mobile number from the link, e.g. `https://your-domain/?broker=BRK1234`.
    There is no input field: each broker shares their own link.
-2. **On a phone the page opens the store by itself**: it shows a loader, calls the backend API to store
-   the broker click (waits up to `VITE_API_TIMEOUT_MS`, default 3 s), then redirects. No tap needed.
-   If the redirect is blocked (some in-app browsers), an "Open store" button appears after 2.5 s.
-   On a computer or an unknown device, the card with a **Download the App** button is shown instead.
+2. **On a phone the page opens the store by itself**, showing only a small spinner. It sends the
+   broker click to the backend API in the background (`keepalive`, so it completes after the page leaves)
+   and redirects within 0.4 s. No tap needed.
+   If the store hasn't opened after 12 s (e.g. an in-app browser blocked it), or the user comes back
+   to the page, the card with the **Download the App** button is shown.
+   On a computer or an unknown device, the card is shown straight away.
    Where it goes:
    - **Android** → Google Play
    - **iPhone / iPad** → App Store
@@ -31,7 +33,7 @@ npm run build          # static output in dist/
 | `VITE_IOS_PROVIDER_TOKEN` | Optional. App Store Connect provider token (for campaign analytics) |
 | `VITE_BROKER_API_URL` | Backend API that stores the broker click (POST, JSON) |
 | `VITE_BROKER_API_KEY` | Optional. Only if the API needs a key. It is visible in the browser, so never use a secret one |
-| `VITE_API_TIMEOUT_MS` | How long to wait for the API before redirecting anyway (default 3000) |
+| `VITE_API_TIMEOUT_MS` | Give up on the API request after this long (default 10000). The redirect doesn't wait for it |
 
 ## Broker link format
 

@@ -18,9 +18,12 @@ export const CONFIG = {
   // Backend API that stores the broker click (shared by the backend team)
   brokerApiUrl: env.VITE_BROKER_API_URL || '',
   brokerApiKey: env.VITE_BROKER_API_KEY || '',
-  apiTimeoutMs: Number(env.VITE_API_TIMEOUT_MS) || 3000,
-  // On phones: show an "Open store" button if the automatic redirect hasn't happened after this long
-  fallbackDelayMs: 2500,
+  // Give up on the API request after this long (it keeps running in the background after the redirect)
+  apiTimeoutMs: Number(env.VITE_API_TIMEOUT_MS) || 10000,
+  // Longest we hold the user before redirecting while the API answers (ms)
+  redirectWaitMs: 400,
+  // Phones: if the store still hasn't opened after this long, show the card with the button
+  fallbackDelayMs: 12000,
 
   // Query-string keys that can carry the broker ID/number, e.g. ?broker=BRK123
   brokerParamKeys: ['broker', 'broker_id', 'brokerId', 'bid', 'ref', 'mobile', 'phone'],
