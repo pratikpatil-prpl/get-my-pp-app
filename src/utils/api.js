@@ -47,3 +47,12 @@ export async function saveBrokerClick({ brokerId, platform }) {
     clearTimeout(timer)
   }
 }
+
+/** Saves the click once per browser session per broker, so a refresh doesn't count twice */
+export async function recordBrokerClick(brokerId, platform) {
+  if (!brokerId) return
+  const key = `pp_click_saved_${brokerId}`
+  try { if (sessionStorage.getItem(key)) return } catch { /* ignore */ }
+  const { ok } = await saveBrokerClick({ brokerId, platform })
+  if (ok) try { sessionStorage.setItem(key, '1') } catch { /* ignore */ }
+}

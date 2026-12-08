@@ -13,6 +13,8 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+/* Phone being sent to the store: plain white, nothing to see */
+html.pp-redirecting body { background: #fff; }
 body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   color: var(--text);
@@ -82,15 +84,6 @@ h1 .by { display: block; font-size: 15px; font-weight: 600; color: var(--muted);
 @keyframes spin { to { transform: rotate(360deg); } }
 
 
-.bare-loader {
-  position: fixed; inset: 0;
-  display: grid; place-items: center;
-}
-.loader {
-  display: inline-block; width: 44px; height: 44px; border-radius: 50%;
-  border: 4px solid var(--brand-soft); border-top-color: var(--brand);
-  animation: spin .8s linear infinite;
-}
 
 .device { margin: 16px 0 0; font-size: 12px; color: var(--muted); }
 .footer { margin: 14px 0 0; font-size: 11px; color: #94a3b8; }

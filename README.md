@@ -4,9 +4,10 @@ A small Vue 3 + Vite landing page for the **Download the App** link that brokers
 
 1. It reads the broker ID or mobile number from the link, e.g. `https://your-domain/?broker=BRK1234`.
    There is no input field: each broker shares their own link.
-2. **On a phone the page opens the store by itself**, showing only a small spinner. It sends the
+2. **On a phone the page opens the store instantly, with nothing shown.** A small script inlined at
+   the top of `index.html` (`src/early-redirect.js`) runs before CSS or the Vue app load: it sends the
    broker click to the backend API in the background (`keepalive`, so it completes after the page leaves)
-   and redirects within 0.4 s. No tap needed.
+   and redirects straight away. No tap needed.
    If the store hasn't opened after 30 s (e.g. an in-app browser blocked it), or the user comes back
    to the page, the card with the **Download the App** button is shown.
    On a computer or an unknown device, the card is shown straight away.
@@ -93,6 +94,7 @@ src/
   utils/broker.js            # read, check and remember the broker ID from the link
   utils/stores.js            # builds Play Store / App Store URLs
   utils/api.js               # backend API call that stores the broker click
+  early-redirect.js          # inlined into index.html; sends phones to the store before anything loads
 ```
 
 ## Deploy
