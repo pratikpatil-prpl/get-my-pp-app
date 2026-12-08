@@ -1,12 +1,11 @@
 const env = import.meta.env
 
 export const CONFIG = {
-  appName: env.VITE_APP_NAME || 'PP App',
-  tagline:
-    env.VITE_APP_TAGLINE ||
-    'Download the app to explore properties, track leads and stay connected with your broker.',
-  logoText: 'PP',
-  logoUrl: '', // e.g. './logo.png' (put the file in /public)
+  appName: env.VITE_APP_NAME || 'Syndicate',
+  appBy: env.VITE_APP_BY || 'by PropertyPistol',
+  tagline: env.VITE_APP_TAGLINE || 'Real Estate at your fingertips',
+  // Leave empty to use the built-in orange "S" mark; or put the real icon in /public and set e.g. './logo.png'
+  logoUrl: '',
 
   // Play Store: https://play.google.com/store/apps/details?id=<androidPackage>
   androidPackage: env.VITE_ANDROID_PACKAGE || 'com.brokerapp.mobile',

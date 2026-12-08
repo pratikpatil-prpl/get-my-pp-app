@@ -46,10 +46,15 @@ onBeforeUnmount(() => window.removeEventListener('pageshow', onPageShow))
   <main class="card">
     <div class="logo" aria-hidden="true">
       <img v-if="CONFIG.logoUrl" :src="CONFIG.logoUrl" alt="" />
-      <template v-else>{{ CONFIG.logoText }}</template>
+      <!-- Simple "S" mark in the app's style; swap for the real icon via CONFIG.logoUrl -->
+      <svg v-else viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter">
+        <path d="M54 10H10v22h44v22H10" />
+        <path d="M54 21H21" stroke-width="3" />
+        <path d="M10 43h33" stroke-width="3" />
+      </svg>
     </div>
 
-    <h1>Get the {{ CONFIG.appName }}</h1>
+    <h1>{{ CONFIG.appName }} <span class="by">{{ CONFIG.appBy }}</span></h1>
     <p class="sub">{{ CONFIG.tagline }}</p>
 
     <div v-if="brokerId" class="broker-chip">
@@ -64,6 +69,6 @@ onBeforeUnmount(() => window.removeEventListener('pageshow', onPageShow))
 
 
     <p class="device">{{ deviceText }}</p>
-    <p class="footer">© {{ year }} {{ CONFIG.appName }}</p>
+    <p class="footer">© {{ year }} PropertyPistol</p>
   </main>
 </template>
