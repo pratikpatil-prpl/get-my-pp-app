@@ -13,8 +13,6 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-/* Phone being sent to the store: plain white, nothing to see */
-html.pp-redirecting body { background: #fff; }
 body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   color: var(--text);

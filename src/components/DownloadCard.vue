@@ -15,7 +15,7 @@ const storeName = store === 'android' ? 'Google Play' : 'the App Store'
 const storeUrl = storeUrlFor(store, brokerId)
 
 // Phones are sent to the store by src/early-redirect.js before this app even loads,
-// so on a phone this renders nothing. The card is shown on computers / unknown devices,
+// so on a phone this shows only a spinner. The card is shown on computers / unknown devices,
 // or on a phone if the store didn't open.
 const isPhone = platform === 'android' || platform === 'ios'
 const showCard = ref(!isPhone)
@@ -50,7 +50,7 @@ function showFallbackCard() {
 }
 
 // iOS keeps this page open behind the App Store. When the user switches back,
-// show the card instead of a blank page.
+// show the card instead of a spinner that never ends.
 function onVisibilityChange() {
   if (document.visibilityState === 'hidden') leftPage = true
   else if (leftPage) showFallbackCard()
@@ -75,8 +75,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- Phone, redirecting: nothing at all. Computer / unknown device, or the store didn't open: the card -->
-  <main v-if="showCard" class="card">
+  <!-- Phone, redirecting: just the spinner (same as the one in index.html) -->
+  <div v-if="!showCard" class="pp-loader-wrap" role="status" aria-label="Opening store">
+    <span class="pp-loader" aria-hidden="true" />
+  </div>
+
+  <!-- Computer / unknown device, or the store didn't open: the card with the button -->
+  <main v-else class="card">
     <div class="logo" aria-hidden="true">
       <img v-if="CONFIG.logoUrl" :src="CONFIG.logoUrl" alt="" />
       <!-- Simple "S" mark in the app's style; swap for the real icon via CONFIG.logoUrl -->

@@ -4,7 +4,7 @@ A small Vue 3 + Vite landing page for the **Download the App** link that brokers
 
 1. It reads the broker ID or mobile number from the link, e.g. `https://your-domain/?broker=BRK1234`.
    There is no input field: each broker shares their own link.
-2. **On a phone the page opens the store instantly, with nothing shown.** A small script inlined at
+2. **On a phone the page opens the store instantly, showing only a spinner.** A small script inlined at
    the top of `index.html` (`src/early-redirect.js`) runs before CSS or the Vue app load: it sends the
    broker click to the backend API in the background (`keepalive`, so it completes after the page leaves)
    and redirects straight away. No tap needed.
