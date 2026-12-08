@@ -1,21 +1,19 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { CONFIG } from '../config'
 import { detectPlatform } from '../utils/device'
-import { isValidBroker, resolveInitialBroker, sanitizeBroker, saveBroker } from '../utils/broker'
+import { resolveInitialBroker } from '../utils/broker'
 import { appStoreUrl, playStoreUrl, storeUrlFor } from '../utils/stores'
-import { trackDownloadClick } from '../utils/track'
+import { saveBrokerClick } from '../utils/api'
 import StoreIcon from './StoreIcon.vue'
 
 const platform = detectPlatform()
+// Broker ID/number comes only from the shared link (or an earlier visit with that link)
+const brokerId = resolveInitialBroker()
 
-const brokerId = ref(resolveInitialBroker())
-const editing = ref(!brokerId.value)
-const input = ref(brokerId.value)
-const invalid = ref(false)
 const loading = ref(false)
 const showStores = ref(false)
-const inputEl = ref(null)
+let saved = false // call the API once per page visit
 
 const deviceText = {
   android: "Android device detected: you'll go to Google Play.",
@@ -23,54 +21,28 @@ const deviceText = {
   desktop: 'Open this page on your phone, or pick a store below.',
 }[platform]
 
-const playHref = computed(() => playStoreUrl(brokerId.value))
-const iosHref = computed(() => appStoreUrl(brokerId.value))
+const playHref = playStoreUrl(brokerId)
+const iosHref = appStoreUrl(brokerId)
 const year = new Date().getFullYear()
 
-async function startEditing() {
-  input.value = brokerId.value
-  editing.value = true
-  await nextTick()
-  inputEl.value?.focus()
+async function recordClick(forPlatform) {
+  if (saved || !brokerId) return
+  saved = true
+  await saveBrokerClick({ brokerId, platform: forPlatform })
 }
 
-/** Checks the typed broker ID. Returns false (and shows the error) if it can't be used. */
-function commitBroker() {
-  if (!editing.value) return true
-  const v = sanitizeBroker(input.value)
-  if (!v && !CONFIG.requireBroker) {
-    brokerId.value = ''
-    return true
-  }
-  if (!isValidBroker(v)) {
-    invalid.value = true
-    inputEl.value?.focus()
-    return false
-  }
-  brokerId.value = v
-  saveBroker(v)
-  return true
-}
-
-function onDownload() {
-  if (!commitBroker()) return
+async function onDownload() {
+  if (loading.value) return
 
   if (platform === 'desktop') {
     showStores.value = true
-    trackDownloadClick(brokerId.value, 'desktop')
+    recordClick('desktop')
     return
   }
 
   loading.value = true
-  trackDownloadClick(brokerId.value, platform)
-  const target = storeUrlFor(platform, brokerId.value)
-  setTimeout(() => { window.location.href = target }, CONFIG.redirectDelayMs)
-  setTimeout(() => { loading.value = false }, 4000)
-}
-
-function onStoreLink(e, store) {
-  if (!commitBroker()) { e.preventDefault(); return }
-  trackDownloadClick(brokerId.value, `desktop->${store}`)
+  await recordClick(platform) // waits for the API (max CONFIG.apiTimeoutMs)
+  window.location.href = storeUrlFor(platform, brokerId)
 }
 
 // Coming back from the store via the back button (bfcache): reset the button
@@ -89,46 +61,22 @@ onBeforeUnmount(() => window.removeEventListener('pageshow', onPageShow))
     <h1>Get the {{ CONFIG.appName }}</h1>
     <p class="sub">{{ CONFIG.tagline }}</p>
 
-    <!-- The broker ID came in the link or from an earlier visit -->
-    <div v-if="!editing" class="broker-chip">
-      <span>Referred by broker: <strong>{{ brokerId }}</strong></span>
-      <button type="button" class="link-btn" @click="startEditing">Change</button>
+    <div v-if="brokerId" class="broker-chip">
+      Referred by broker: <strong>{{ brokerId }}</strong>
     </div>
 
-    <form novalidate @submit.prevent="onDownload">
-      <div v-if="editing" class="field" :class="{ invalid }">
-        <label for="brokerInput">
-          Broker ID or mobile number<span v-if="!CONFIG.requireBroker" class="optional"> (optional)</span>
-        </label>
-        <input
-          id="brokerInput"
-          ref="inputEl"
-          v-model="input"
-          type="text"
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck="false"
-          maxlength="30"
-          placeholder="e.g. BRK1234 or 9876543210"
-          @input="invalid = false"
-        />
-        <div v-if="invalid" class="error">Enter a valid broker ID or 10-digit mobile number.</div>
-        <div v-else class="hint">Enter the ID or mobile number of the broker who referred you.</div>
-      </div>
-
-      <button type="submit" class="btn" :class="{ loading }" :disabled="loading">
-        <span v-if="loading" class="spinner" aria-hidden="true" />
-        <StoreIcon v-else :platform="platform" />
-        <span>{{ loading ? 'Opening store…' : 'Download the App' }}</span>
-      </button>
-    </form>
+    <button type="button" class="btn" :disabled="loading" @click="onDownload">
+      <span v-if="loading" class="spinner" aria-hidden="true" />
+      <StoreIcon v-else :platform="platform" />
+      <span>{{ loading ? 'Opening store…' : 'Download the App' }}</span>
+    </button>
 
     <!-- On desktop we show both stores; the links still carry the broker ID -->
     <div v-if="showStores" class="stores">
-      <a :href="playHref" target="_blank" rel="noopener" @click="onStoreLink($event, 'android')">
+      <a :href="playHref" target="_blank" rel="noopener">
         <StoreIcon platform="android" /> Google Play
       </a>
-      <a :href="iosHref" target="_blank" rel="noopener" @click="onStoreLink($event, 'ios')">
+      <a :href="iosHref" target="_blank" rel="noopener">
         <StoreIcon platform="ios" /> App Store
       </a>
     </div>

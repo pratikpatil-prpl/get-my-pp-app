@@ -12,11 +12,11 @@ export const CONFIG = {
   iosAppId: env.VITE_IOS_APP_ID || '0000000000',
   iosProviderToken: env.VITE_IOS_PROVIDER_TOKEN || '',
 
-  trackingEndpoint: env.VITE_TRACKING_ENDPOINT || '',
-  requireBroker: (env.VITE_REQUIRE_BROKER ?? 'true') !== 'false',
+  // Backend API that stores the broker click (shared by the backend team)
+  brokerApiUrl: env.VITE_BROKER_API_URL || '',
+  brokerApiKey: env.VITE_BROKER_API_KEY || '',
+  apiTimeoutMs: Number(env.VITE_API_TIMEOUT_MS) || 3000,
 
   // Query-string keys that can carry the broker ID/number, e.g. ?broker=BRK123
   brokerParamKeys: ['broker', 'broker_id', 'brokerId', 'bid', 'ref', 'mobile', 'phone'],
-
-  redirectDelayMs: 350,
 }

@@ -3,12 +3,13 @@
 A small Vue 3 + Vite landing page for the **Download the App** link that brokers share.
 
 1. It reads the broker ID or mobile number from the link, e.g. `https://your-domain/?broker=BRK1234`.
-   If the link has none, the card asks the user to enter one.
-2. When the user taps **Download the App**, it detects the device:
+   There is no input field: each broker shares their own link.
+2. When the user taps **Download the App**, it calls the backend API to store the broker click,
+   waits for it (up to `VITE_API_TIMEOUT_MS`, default 3 s), then detects the device:
    - **Android** → Google Play
    - **iPhone / iPad** → App Store
    - **Desktop** → shows both store buttons
-3. It attaches the broker ID to the store link and, if you set a tracking endpoint, sends the click to your backend.
+3. It also attaches the broker ID to the store link.
 
 ## Setup
 
@@ -25,8 +26,9 @@ npm run build          # static output in dist/
 | `VITE_ANDROID_PACKAGE` | Play Store package name, e.g. `com.company.app` |
 | `VITE_IOS_APP_ID` | Numeric App Store ID (`apps.apple.com/app/id<ID>`) |
 | `VITE_IOS_PROVIDER_TOKEN` | Optional. App Store Connect provider token (for campaign analytics) |
-| `VITE_TRACKING_ENDPOINT` | Optional. URL that receives a JSON POST for every click |
-| `VITE_REQUIRE_BROKER` | `true` = broker ID/number is required before downloading |
+| `VITE_BROKER_API_URL` | Backend API that stores the broker click (POST, JSON) |
+| `VITE_BROKER_API_KEY` | Optional. Only if the API needs a key. It is visible in the browser, so never use a secret one |
+| `VITE_API_TIMEOUT_MS` | How long to wait for the API before redirecting anyway (default 3000) |
 
 ## Broker link format
 
@@ -39,16 +41,27 @@ https://your-domain/?mobile=9876543210
 
 Accepted values: 2–30 letters, numbers, `-` or `_`, or a 10-digit Indian mobile number (`+91`/`0` prefix allowed).
 The page remembers the broker ID in `localStorage`, so it is kept if the user comes back without the parameter.
+If there is no broker ID at all, the button still works but the API is not called.
 
 ## How the broker ID reaches you
 
 | Platform | How |
 |---|---|
 | **Android** | Added to the Play Store URL as `referrer=utm_source=broker&utm_campaign=<id>&broker_id=<id>`. The Android app reads it on first launch with the [Play Install Referrer API](https://developer.android.com/google/play/installreferrer). |
-| **iOS** | Apple does not pass custom data to the installed app. The ID is added as the campaign token `ct=<id>` (visible in App Store Connect → App Analytics). To tie an iOS install to a broker, set `VITE_TRACKING_ENDPOINT` to record each click, or ask for the broker ID/number at sign-up in the app. |
-| **Any** | `VITE_TRACKING_ENDPOINT` receives the click (below). |
+| **iOS** | Apple does not pass custom data to the installed app. The ID is added as the campaign token `ct=<id>` (visible in App Store Connect → App Analytics). The backend API call is what records iOS clicks. |
+| **Any** | `VITE_BROKER_API_URL` receives the click (below). |
 
-Tracking payload (sent with `navigator.sendBeacon`, so it never delays the redirect):
+## Backend API
+
+Called once per visit when the button is tapped. Code: `src/utils/api.js`.
+When the backend team shares the API contract, change the body/headers there to match.
+The current request is:
+
+```
+POST {VITE_BROKER_API_URL}
+Content-Type: application/json
+Authorization: Bearer {VITE_BROKER_API_KEY}   (only if set)
+```
 
 ```json
 {
@@ -57,11 +70,12 @@ Tracking payload (sent with `navigator.sendBeacon`, so it never delays the redir
   "userAgent": "...",
   "pageUrl": "https://your-domain/?broker=BRK1234",
   "referrer": null,
-  "timestamp": "2026-12-08T10:00:00.000Z"
+  "clickedAt": "2026-12-08T10:00:00.000Z"
 }
 ```
 
-If the endpoint is on another domain it must allow CORS for `POST` with `Content-Type: application/json`.
+If the API is slow, fails or times out, the user is still sent to the store.
+The API must allow CORS from the page's domain for `POST` with `Content-Type: application/json` (and `Authorization` if used).
 
 ## Project layout
 
@@ -71,9 +85,9 @@ src/
   components/DownloadCard.vue  # the card UI and click handling
   components/StoreIcon.vue
   utils/device.js            # Android / iOS / desktop detection (covers iPadOS)
-  utils/broker.js            # read, check and remember the broker ID
+  utils/broker.js            # read, check and remember the broker ID from the link
   utils/stores.js            # builds Play Store / App Store URLs
-  utils/track.js             # optional click tracking
+  utils/api.js               # backend API call that stores the broker click
 ```
 
 ## Deploy
